@@ -9,5 +9,5 @@ project(wolves)
 
 include("$ENV{HOME}/.minecraft-pi/sdk/lib/minecraft-pi-reborn/sdk/sdk.cmake")
 
-add_library(wolves SHARED src/wolves.cpp)
+add_library(wolves SHARED src/wolves.cpp src/wolf_model.cpp)
 target_link_libraries(wolves mods reborn-patch symbols)

@@ -24,7 +24,7 @@ Findings verified against the locally installed MCPI Reborn 0.1.1 alpha ARM32 ga
 * The mob hierarchy includes `Entity -> Mob -> PathfinderMob`, with animals under `AgableMob -> Animal`.
 * The SDK provides a `CustomMob` wrapper for implementing a custom `Mob`, but not wrappers for `PathfinderMob` or `Animal`. A `CustomMob` therefore needs its own movement and behavior.
 * `MobFactory::CreateMob` creates the built-in mobs for entity IDs 10–13 and 32–36. ID 14 currently returns no mob and is the test mod's candidate ID.
-* Entity IDs and renderer slots are different. The Pig has entity ID 12 and renderer slot 8. The initial test mob uses that renderer slot and `mob/pig.png` as visible placeholders.
+* Entity IDs and renderer slots are different. The Pig has entity ID 12 and renderer slot 8. Mob 14 uses custom renderer slot 100.
 * The factory initializes a mob's health from `getMaxHealth()`. A custom factory result must do the same.
 * Saving/loading and multiplayer behavior for a custom mob have not been established.
 
@@ -36,7 +36,7 @@ Pig wandering uses `PathfinderMob::updateAi`, which reads PathfinderMob-only sta
 
 Wild wolves retaliate against the living entity that last hurt them, pursuing it and applying damage every second until it dies or disappears. When tamed, a wolf looks toward its owner and moves to within 10 blocks if the owner gets farther away. The Survival and Creative game-mode attack hooks remember the owner's latest living target; the wolf pursues it and applies damage every second until that target dies or the owner attacks a different entity. Taming is confirmed with a chat message and the game's `random.pop` sound. The latest taming and retaliation changes still need live-game testing; persistence and multiplayer behavior have not been established.
 
-Beef is identified through the installed game's item registry description IDs (`beefRaw` and `beefCooked`), not assumed numeric IDs. The wolves still use the Pig renderer and texture as placeholders; the sound/chat feedback is not a wolf-specific taming effect.
+Beef is identified through the installed game's item registry description IDs (`beefRaw` and `beefCooked`), not assumed numeric IDs. Mob 14 now has a custom low-poly model (body, head/muzzle, ears, four animated legs, and tail) and an original 64x32 gray wolf texture. The model and renderer have not yet been verified in-game. Taming still uses chat and the generic `random.pop` sound, not a wolf-specific effect.
 
 ## Building and testing the behavior probe
 
@@ -49,6 +49,6 @@ cmake -GNinja ..
 cmake --build .
 ```
 
-Copy `build/libwolves.so` to the MCPI Reborn profile's `mods/` directory and launch the game. In a world, press **F5** to spawn a five-wolf test pack. Right-click a wild wolf while holding steak or raw beef to tame it; the wolf tells you how many raw-beef feeds it has accepted. When tamed, it tells you that it will follow you. Mob 14 still uses the Pig renderer and texture as placeholders.
+Copy `build/libwolves.so` to the MCPI Reborn profile's `mods/` directory and copy `assets/mob/wolf.png` to that profile's `data/images/mob/wolf.png`. Launch the game and press **F5** to spawn a five-wolf test pack. Right-click a wild wolf while holding steak or raw beef to tame it; the wolf tells you how many raw-beef feeds it has accepted. When tamed, it tells you that it will follow you. Run `python3 scripts/generate_wolf_texture.py` to regenerate the original texture.
 
 With the API server enabled, `python3 scripts/spawn_test_mob.py` connects to `127.0.0.1:4711`, reads the player's position and rotation, and spawns entity ID 14 two blocks ahead. Use `--host`, `--port`, or `--distance` to override its defaults. The API compatibility mode is global; the script temporarily disables ID translation for the spawn and re-enables it afterward.

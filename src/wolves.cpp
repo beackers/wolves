@@ -12,6 +12,7 @@
 
 #include <symbols/CreativeMode.h>
 #include <symbols/Entity.h>
+#include <symbols/EntityRenderDispatcher.h>
 #include <symbols/GameMode.h>
 #include <symbols/Inventory.h>
 #include <symbols/Item.h>
@@ -23,10 +24,11 @@
 #include <symbols/Player.h>
 #include <symbols/SurvivalMode.h>
 
+#include "wolf_model.h"
+
 namespace {
 
 constexpr int test_mob_entity_id = 14;
-constexpr int pig_renderer_id = 8;
 constexpr int test_pack_size = 5;
 constexpr int max_pack_size = 13;
 constexpr int raw_beef_bites_to_tame = 3;
@@ -50,8 +52,8 @@ void update_tame(TestMob *wolf);
 
 struct TestMob final : CustomMob {
     explicit TestMob(Level *level): CustomMob(level) {
-        self->renderer_id = pig_renderer_id;
-        self->texture = "mob/pig.png";
+        self->renderer_id = wolves::renderer_id;
+        self->texture = wolves::texture_path;
     }
 
     int getEntityTypeId() const override {
@@ -511,6 +513,7 @@ __attribute__((constructor)) static void init_wolves_mod() {
     patch_vtable(GameMode_attack, game_mode_attack_injection);
     patch_vtable(SurvivalMode_attack, survival_mode_attack_injection);
     patch_vtable(CreativeMode_attack, creative_mode_attack_injection);
+    misc_run_on_update(wolves::register_renderer);
     misc_run_on_key_press(on_key_press);
-    INFO("Loaded wolves behavior probe");
+    INFO("Loaded wolves mod");
 }
