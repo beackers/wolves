@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Spawn entity ID 14 in front of the local player through the MCPI API."""
+"""Spawn the ID 14 factory-probe mob in front of the local player."""
 
 import argparse
 import math
