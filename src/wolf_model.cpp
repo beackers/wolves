@@ -73,6 +73,16 @@ struct WolfModel final : CustomModel {
         collar_sides->addBox(2.2f, -1.2f, -2.5f, 1, 3, 1);
         collar_sides->setPos(0.0f, 11.0f, 0.0f);
         self->cubes.push_back(collar_sides);
+
+        for (ModelPart *&heart : hearts) {
+            heart = ModelPart::allocate();
+            heart->constructor(self, 48, 26);
+            heart->addBox(-1.0f, 0.0f, 0.0f, 2, 2, 1);
+            heart->addBox(1.0f, 0.0f, 0.0f, 2, 2, 1);
+            heart->addBox(-1.0f, 2.0f, 0.0f, 4, 1, 1);
+            heart->addBox(0.0f, 3.0f, 0.0f, 2, 1, 1);
+            self->cubes.push_back(heart);
+        }
     }
 
     void render(Entity *entity, float time, float limb_swing, float limb_amount,
@@ -98,11 +108,12 @@ struct WolfModel final : CustomModel {
         ears->zRot = head->zRot;
 
         const float swing = std::sin(limb_swing * 0.6662f) * 1.1f * limb_amount;
-        front_left_leg->xRot = swing;
-        rear_right_leg->xRot = swing;
-        front_right_leg->xRot = -swing;
-        rear_left_leg->xRot = -swing;
-        tail->xRot = 0.25f + std::sin(time * 0.16f) * 0.3f;
+        const bool sitting = wolves::should_sit(entity);
+        front_left_leg->xRot = sitting ? -0.12f : swing;
+        rear_right_leg->xRot = sitting ? -1.05f : swing;
+        front_right_leg->xRot = sitting ? -0.12f : -swing;
+        rear_left_leg->xRot = sitting ? -1.05f : -swing;
+        tail->xRot = sitting ? 0.75f : 0.25f + std::sin(time * 0.16f) * 0.3f;
         tail->yRot = std::sin(time * 0.09f) * 0.08f;
 
         body->render(scale);
@@ -122,6 +133,17 @@ struct WolfModel final : CustomModel {
             collar_horizontal->render(scale);
             collar_sides->render(scale);
         }
+        const int heart_ticks = wolves::petting_ticks_remaining(entity);
+        if (wolves::should_show_petting_hearts(entity)) {
+            const float rise = 1.0f - static_cast<float>(heart_ticks) / 36.0f;
+            const float bob = std::sin(time * 0.22f) * 0.4f;
+            for (size_t index = 0; index < 3; ++index) {
+                const float side = (static_cast<float>(index) - 1.0f) * 3.0f;
+                hearts[index]->setPos(side, 1.0f - rise * 3.0f + bob, -8.0f);
+                hearts[index]->yRot = std::sin(time * 0.12f + static_cast<float>(index)) * 0.15f;
+                hearts[index]->render(scale);
+            }
+        }
     }
 
     ModelPart *body;
@@ -139,6 +161,7 @@ struct WolfModel final : CustomModel {
     ModelPart *ruff;
     ModelPart *collar_horizontal;
     ModelPart *collar_sides;
+    ModelPart *hearts[3];
 };
 
 }

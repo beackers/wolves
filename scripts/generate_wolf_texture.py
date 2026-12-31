@@ -82,6 +82,9 @@ def draw_collar(pixels, colors):
     box_uv(pixels, 44, 22, 6, 1, 1, colors)
     box_uv(pixels, 58, 22, 1, 3, 1, colors)
 
+def draw_heart_color_swatch(pixels):
+    rect(pixels, 48, 26, 8, 6, COLLAR)
+
 
 def png_chunk(kind, data):
     return (
@@ -108,6 +111,8 @@ def main():
     output.mkdir(parents=True, exist_ok=True)
     wild = make_texture_base()
     tamed = [row.copy() for row in wild]
+    draw_heart_color_swatch(wild)
+    draw_heart_color_swatch(tamed)
     draw_collar(wild, (FUR, FUR, FUR, FUR, FUR, FUR))
     draw_collar(tamed, (COLLAR, COLLAR_DARK, COLLAR, COLLAR_LIGHT, COLLAR, COLLAR_DARK))
     write_png(wild, output / "wolf.png")
