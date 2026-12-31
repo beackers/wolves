@@ -74,6 +74,7 @@ struct TestMob final : CustomMob {
     int attack_cooldown = 0;
     int wild_attacker_entity_id = -1;
     int raw_taming_bites = 0;
+    bool looking_at_owner = false;
 };
 
 float horizontal_distance_squared(float first_x, float first_z, float second_x, float second_z) {
@@ -314,6 +315,7 @@ Entity *get_owner_attack_target(TestMob *wolf, Player *owner) {
 
 void update_tame(TestMob *wolf) {
     Mob *mob = wolf->self;
+    wolf->looking_at_owner = false;
     Entity *owner_entity = mob->level->getEntity(wolf->owner_player_entity_id);
     if (owner_entity == nullptr || !owner_entity->isAlive() || !owner_entity->isPlayer()) {
         stop_horizontal(mob);
@@ -342,6 +344,7 @@ void update_tame(TestMob *wolf) {
 
     wolf->attack_target_entity_id = -1;
     look_at(mob, owner->x, owner->z);
+    wolf->looking_at_owner = true;
     const float owner_distance_squared = horizontal_distance_squared(mob->x, mob->z, owner->x, owner->z);
     if (owner_distance_squared > 100.0f) {
         move_toward(mob, owner->x, owner->z, 10.0f, follow_speed);
@@ -411,6 +414,7 @@ bool TestMob::interact(Player *player) {
 
     state = MobState::Tame;
     owner_player_entity_id = player->id;
+    self->texture = wolves::tamed_texture_path;
     raw_taming_bites = 0;
     wild_attacker_entity_id = -1;
     attack_target_entity_id = -1;
@@ -507,6 +511,16 @@ bool on_key_press(Minecraft *minecraft, int key) {
 }
 
 } // namespace
+
+bool wolves::should_tilt_head(Entity *entity) {
+    TestMob *wolf = test_mob_from_entity(entity);
+    return wolf != nullptr && wolf->looking_at_owner;
+}
+
+bool wolves::should_render_collar(Entity *entity) {
+    TestMob *wolf = test_mob_from_entity(entity);
+    return wolf != nullptr && wolf->state == MobState::Tame;
+}
 
 __attribute__((constructor)) static void init_wolves_mod() {
     overwrite_calls(MobFactory_CreateMob, create_mob_injection);
